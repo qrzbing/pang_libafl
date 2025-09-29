@@ -74,3 +74,16 @@ impl HasTargetBytes for PangInput {
         (&self.bytes).into()
     }
 }
+
+impl PangInput {
+    /// Create a PangInput from bytes.
+    pub fn from_bytes(bytes: &[u8]) -> Self {
+        Self {
+            bytes: bytes.to_vec(),
+            structure: None,
+            has_structure: false,
+            regions: None,
+            has_regions: false,
+        }
+    }
+}
