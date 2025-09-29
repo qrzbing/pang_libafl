@@ -8,7 +8,7 @@ use libafl::{
 };
 use libafl_bolts::{Error, Named, rands::Rand};
 
-use pang::{language::Language, symbol::Symbol, tree::DerivationTree};
+use pang::{language::Language, new_node, symbol::Symbol, tree::DerivationTree};
 
 use crate::{input::PangInput, mutators::PangHelper, state::PangMutateState};
 
@@ -63,10 +63,18 @@ fn regenerate_node_at<R: Rand>(
             ctx.regenerated = true;
             // For non-terminals, generate a new subtree
             match &tree.symbol {
-                Symbol::NonTerminal { label } => {
-                    return lang.grammar.generate_combinator(label, rng);
+                Symbol::NonTerminal { kind } => {
+                    return lang.grammar.generate_combinator(kind.label(), rng);
                 }
-                Symbol::Terminal { kind } => return kind.generate(rng),
+                Symbol::Terminal { label, kind } => {
+                    return new_node(
+                        Symbol::Terminal {
+                            label: label.clone(),
+                            kind: kind.generate(rng),
+                        },
+                        Some(vec![]),
+                    );
+                }
             }
         }
 

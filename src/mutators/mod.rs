@@ -59,10 +59,10 @@ impl PangHelper {
     ) {
         let symbol = &fragment.symbol;
         if !lang.is_excluded(symbol) {
-            if let Symbol::NonTerminal { label } = symbol {
+            if let Symbol::NonTerminal { kind } = symbol {
                 pang_state
                     .fragments
-                    .get_mut(label)
+                    .get_mut(kind.label())
                     .expect("Fragment key should exist for non-excluded symbols")
                     .push(fragment.clone());
 

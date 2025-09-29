@@ -93,7 +93,7 @@ where
         }
 
         // Only count and potentially add to non-terminals
-        if let Symbol::NonTerminal { label } = &tree.symbol {
+        if let Symbol::NonTerminal { kind } = &tree.symbol {
             ctx.position += 1;
 
             // Perform addition if we've reached the target position
@@ -101,7 +101,7 @@ where
                 ctx.added = true;
 
                 // Try to find a compatible fragment
-                if let Some(frags) = fragments.get(label) {
+                if let Some(frags) = fragments.get(kind.label()) {
                     if !frags.is_empty() {
                         let idx = rng.below_or_zero(frags.len());
                         let new_fragment = frags[idx].clone();

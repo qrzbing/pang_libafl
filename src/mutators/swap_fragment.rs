@@ -103,8 +103,8 @@ fn try_swap_fragment<R: Rand>(
     rng: &mut R,
 ) -> Option<Arc<DerivationTree>> {
     match &tree.symbol {
-        Symbol::NonTerminal { label } => fragments
-            .get(label)
+        Symbol::NonTerminal { kind } => fragments
+            .get(kind.label())
             .filter(|frags| !frags.is_empty())
             .map(|frags| {
                 let idx = rng.below_or_zero(frags.len());

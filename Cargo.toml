@@ -1,5 +1,5 @@
 [package]
-name = "pang-libafl"
+name = "pang_libafl"
 version = "0.1.0"
 edition = "2024"
 authors = ["qrzbing <qrzbingfoxmail.com>"]
@@ -18,4 +18,4 @@ libafl = { version = "0.15.3" }
 log = "0.4.27"
 serde = { version = "1.0.219", features = ["derive"] }
 
-pang = { version = "0.1.4" }
+pang = { version = "0.2.1" }
