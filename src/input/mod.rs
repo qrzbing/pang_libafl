@@ -10,13 +10,22 @@ use std::{
     sync::Arc,
 };
 
-use libafl::inputs::{HasTargetBytes, Input};
-use libafl_bolts::{Error, ownedref::OwnedSlice};
+use libafl::inputs::{HasMutatorBytes, HasTargetBytes, Input};
+use libafl_bolts::{Error, HasLen, ownedref::OwnedSlice};
 use serde::{Deserialize, Serialize};
 
 use pang::{parser::Region, tree::DerivationTree};
 
-/// [`PangInput`] has a [`DerivationTree`] structure that can be use for grammar fuzzing.
+/// Trait for inputs that have a Pang DerivationTree structure
+pub trait HasPangStruct {
+    /// Get an immutable reference to the structure
+    fn structure(&self) -> &Option<Arc<DerivationTree>>;
+
+    /// Get a mutable reference to the structure
+    fn structure_mut(&mut self) -> &mut Option<Arc<DerivationTree>>;
+}
+
+/// PangInput has a [`DerivationTree`] structure that can be use for grammar fuzzing.
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct PangInput {
     /// [`PangInput`] can be created from bytes or convert to bytes.
@@ -69,19 +78,56 @@ impl Input for PangInput {
     }
 }
 
+impl HasLen for PangInput {
+    fn len(&self) -> usize {
+        self.bytes.len()
+    }
+}
+
+impl HasMutatorBytes for PangInput {
+    fn mutator_bytes(&self) -> &[u8] {
+        &self.bytes
+    }
+
+    fn mutator_bytes_mut(&mut self) -> &mut [u8] {
+        &mut self.bytes
+    }
+}
+
 impl HasTargetBytes for PangInput {
     fn target_bytes(&self) -> OwnedSlice<'_, u8> {
         (&self.bytes).into()
     }
 }
 
+impl HasPangStruct for PangInput {
+    fn structure(&self) -> &Option<Arc<DerivationTree>> {
+        &self.structure
+    }
+
+    fn structure_mut(&mut self) -> &mut Option<Arc<DerivationTree>> {
+        &mut self.structure
+    }
+}
+
 impl PangInput {
-    /// Create a PangInput from bytes.
+    /// Create PangInput from bytes.
     pub fn from_bytes(bytes: &[u8]) -> Self {
         Self {
             bytes: bytes.to_vec(),
             structure: None,
             has_structure: false,
+            regions: None,
+            has_regions: false,
+        }
+    }
+
+    /// Create PangInput from a DerivationTree.
+    pub fn from_tree(tree: &Arc<DerivationTree>) -> Self {
+        Self {
+            bytes: tree.to_bytes(),
+            structure: Some(tree.clone()),
+            has_structure: true,
             regions: None,
             has_regions: false,
         }
