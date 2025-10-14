@@ -3,15 +3,12 @@
 use std::{
     collections::{HashMap, HashSet},
     fmt::Debug,
-    fs::File,
     hash::{Hash, Hasher},
-    io::{Read, Write},
-    path::Path,
     sync::Arc,
 };
 
 use libafl::inputs::{HasMutatorBytes, HasTargetBytes, Input};
-use libafl_bolts::{Error, HasLen, ownedref::OwnedSlice};
+use libafl_bolts::{HasLen, ownedref::OwnedSlice};
 use serde::{Deserialize, Serialize};
 
 use pang::{parser::Region, tree::DerivationTree};
@@ -31,7 +28,7 @@ pub struct PangInput {
     /// [`PangInput`] can be created from bytes or convert to bytes.
     pub bytes: Vec<u8>,
     /// `structure` is a [`DerivationTree`] that is generated from parsing.
-    #[serde(skip)] // The tree is runtime state, not part of serialization
+    // #[serde(skip)] // The tree is runtime state, not part of serialization
     pub structure: Option<Arc<DerivationTree>>,
     /// If [`PangInput`] can be parsed, `has_structure` is true.
     #[serde(skip)]
@@ -58,25 +55,7 @@ impl PartialEq for PangInput {
 
 impl Eq for PangInput {}
 
-impl Input for PangInput {
-    fn from_file<P: AsRef<Path>>(path: P) -> Result<Self, Error> {
-        let mut file = File::open(path)?;
-        let mut bytes = Vec::new();
-        file.read_to_end(&mut bytes)?;
-        Ok(Self {
-            bytes,
-            structure: None,
-            has_structure: false,
-            regions: None,
-            has_regions: false,
-        })
-    }
-
-    fn to_file<P: AsRef<Path>>(&self, path: P) -> Result<(), Error> {
-        let mut file = File::create(path)?;
-        Ok(file.write_all(&self.bytes)?)
-    }
-}
+impl Input for PangInput {}
 
 impl HasLen for PangInput {
     fn len(&self) -> usize {
