@@ -7,8 +7,8 @@ use std::{
     sync::Arc,
 };
 
-use libafl::inputs::{HasMutatorBytes, HasTargetBytes, Input};
-use libafl_bolts::{HasLen, ownedref::OwnedSlice};
+use libafl::inputs::Input;
+use libafl_bolts::HasLen;
 use serde::{Deserialize, Serialize};
 
 use pang::{parser::Region, tree::DerivationTree};
@@ -16,20 +16,20 @@ use pang::{parser::Region, tree::DerivationTree};
 /// Trait for inputs that have a Pang DerivationTree structure
 pub trait HasPangStruct {
     /// Get an immutable reference to the structure
-    fn structure(&self) -> &Option<Arc<DerivationTree>>;
+    fn structure(&self) -> &Arc<DerivationTree>;
 
     /// Get a mutable reference to the structure
-    fn structure_mut(&mut self) -> &mut Option<Arc<DerivationTree>>;
+    fn structure_mut(&mut self) -> &mut Arc<DerivationTree>;
 }
 
 /// PangInput has a [`DerivationTree`] structure that can be use for grammar fuzzing.
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PangInput {
-    /// [`PangInput`] can be created from bytes or convert to bytes.
-    pub bytes: Vec<u8>,
+    // /// [`PangInput`] can be created from bytes or convert to bytes.
+    // pub bytes: Vec<u8>,
     /// `structure` is a [`DerivationTree`] that is generated from parsing.
     // #[serde(skip)] // The tree is runtime state, not part of serialization
-    pub structure: Option<Arc<DerivationTree>>,
+    pub structure: Arc<DerivationTree>,
     /// If [`PangInput`] can be parsed, `has_structure` is true.
     #[serde(skip)]
     pub has_structure: bool,
@@ -43,13 +43,13 @@ pub struct PangInput {
 
 impl Hash for PangInput {
     fn hash<H: Hasher>(&self, state: &mut H) {
-        self.bytes.hash(state);
+        self.structure.to_bytes().hash(state);
     }
 }
 
 impl PartialEq for PangInput {
     fn eq(&self, other: &Self) -> bool {
-        self.bytes == other.bytes
+        self.structure == other.structure
     }
 }
 
@@ -59,53 +59,26 @@ impl Input for PangInput {}
 
 impl HasLen for PangInput {
     fn len(&self) -> usize {
-        self.bytes.len()
-    }
-}
-
-impl HasMutatorBytes for PangInput {
-    fn mutator_bytes(&self) -> &[u8] {
-        &self.bytes
-    }
-
-    fn mutator_bytes_mut(&mut self) -> &mut [u8] {
-        &mut self.bytes
-    }
-}
-
-impl HasTargetBytes for PangInput {
-    fn target_bytes(&self) -> OwnedSlice<'_, u8> {
-        (&self.bytes).into()
+        self.structure.to_bytes().len()
     }
 }
 
 impl HasPangStruct for PangInput {
-    fn structure(&self) -> &Option<Arc<DerivationTree>> {
+    fn structure(&self) -> &Arc<DerivationTree> {
         &self.structure
     }
 
-    fn structure_mut(&mut self) -> &mut Option<Arc<DerivationTree>> {
+    fn structure_mut(&mut self) -> &mut Arc<DerivationTree> {
         &mut self.structure
     }
 }
 
 impl PangInput {
-    /// Create PangInput from bytes.
-    pub fn from_bytes(bytes: &[u8]) -> Self {
-        Self {
-            bytes: bytes.to_vec(),
-            structure: None,
-            has_structure: false,
-            regions: None,
-            has_regions: false,
-        }
-    }
-
     /// Create PangInput from a DerivationTree.
     pub fn from_tree(tree: &Arc<DerivationTree>) -> Self {
         Self {
-            bytes: tree.to_bytes(),
-            structure: Some(tree.clone()),
+            // bytes: tree.to_bytes(),
+            structure: tree.clone(),
             has_structure: true,
             regions: None,
             has_regions: false,
