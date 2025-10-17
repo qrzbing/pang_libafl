@@ -29,7 +29,7 @@ pub struct PangInput {
     // pub bytes: Vec<u8>,
     /// `structure` is a [`DerivationTree`] that is generated from parsing.
     // #[serde(skip)] // The tree is runtime state, not part of serialization
-    pub structure: Arc<DerivationTree>,
+    structure: Arc<DerivationTree>,
     /// If [`PangInput`] can be parsed, `has_structure` is true.
     #[serde(skip)]
     pub has_structure: bool,
