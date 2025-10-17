@@ -1,7 +1,6 @@
 //! Input type for Pang, compatible with LibAFL
 
 use std::{
-    collections::{HashMap, HashSet},
     fmt::Debug,
     hash::{Hash, Hasher},
     sync::Arc,
@@ -11,7 +10,7 @@ use libafl::inputs::Input;
 use libafl_bolts::HasLen;
 use serde::{Deserialize, Serialize};
 
-use pang::{parser::Region, tree::DerivationTree};
+use pang::tree::DerivationTree;
 
 /// Trait for inputs that have a Pang DerivationTree structure
 pub trait HasPangStruct {
@@ -25,20 +24,18 @@ pub trait HasPangStruct {
 /// PangInput has a [`DerivationTree`] structure that can be use for grammar fuzzing.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PangInput {
-    // /// [`PangInput`] can be created from bytes or convert to bytes.
-    // pub bytes: Vec<u8>,
     /// `structure` is a [`DerivationTree`] that is generated from parsing.
     // #[serde(skip)] // The tree is runtime state, not part of serialization
     structure: Arc<DerivationTree>,
-    /// If [`PangInput`] can be parsed, `has_structure` is true.
-    #[serde(skip)]
-    pub has_structure: bool,
-    /// If [`PangInput`] can not be fully parsed, `regions` contains the partially parsed regions.
-    #[serde(skip)]
-    pub regions: Option<HashMap<String, HashSet<Region>>>,
-    /// If [`PangInput`] has regions, `has_regions` is true.
-    #[serde(skip)]
-    pub has_regions: bool,
+    // /// If [`PangInput`] can be parsed, `has_structure` is true.
+    // #[serde(skip)]
+    // pub has_structure: bool,
+    // /// If [`PangInput`] can not be fully parsed, `regions` contains the partially parsed regions.
+    // #[serde(skip)]
+    // pub regions: Option<HashMap<String, HashSet<Region>>>,
+    // /// If [`PangInput`] has regions, `has_regions` is true.
+    // #[serde(skip)]
+    // pub has_regions: bool,
 }
 
 impl Hash for PangInput {
@@ -79,9 +76,9 @@ impl PangInput {
         Self {
             // bytes: tree.to_bytes(),
             structure: tree.clone(),
-            has_structure: true,
-            regions: None,
-            has_regions: false,
+            // has_structure: true,
+            // regions: None,
+            // has_regions: false,
         }
     }
 }
