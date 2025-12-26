@@ -6,8 +6,8 @@ use std::{
     sync::Arc,
 };
 
-use libafl::inputs::Input;
-use libafl_bolts::HasLen;
+use libafl::inputs::{HasTargetBytes, Input};
+use libafl_bolts::{HasLen, ownedref::OwnedSlice};
 use serde::{Deserialize, Serialize};
 
 use pang::tree::DerivationTree;
@@ -80,5 +80,11 @@ impl PangInput {
             // regions: None,
             // has_regions: false,
         }
+    }
+}
+
+impl HasTargetBytes for PangInput {
+    fn target_bytes(&self) -> OwnedSlice<'_, u8> {
+        self.structure.to_bytes().into()
     }
 }

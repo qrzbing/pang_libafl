@@ -1,6 +1,6 @@
 [package]
 name = "pang_libafl"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 authors = ["qrzbing <qrzbingfoxmail.com>"]
 description = "Pang library for LibAFL"
@@ -18,4 +18,4 @@ libafl = { version = "0.15.4" }
 log = "0.4.27"
 serde = { version = "1.0.219", features = ["derive"] }
 
-pang = { version = "0.2.2" }
+pang = { version = "0.2.4" }
